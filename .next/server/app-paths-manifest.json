@@ -1,6 +1,0 @@
-{
-  "/api/auth/login/route": "app/api/auth/login/route.js",
-  "/auth/login/page": "app/auth/login/page.js",
-  "/api/auth/register/route": "app/api/auth/register/route.js",
-  "/api/auth/forgot-password/route": "app/api/auth/forgot-password/route.js"
-}
