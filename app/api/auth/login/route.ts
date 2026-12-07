@@ -13,17 +13,20 @@ export async function POST(request: Request) {
   }
   const { email, password } = parsed.data
 
-  const row = await prisma.user.findUnique({
-    where: { email },
-    select: {
-      id: true,
-      email: true,
-      full_name: true,
-      phone_number: true,
-      role: true,
-      password_hash: true,
-    },
-  })
+  const select = {
+    id: true,
+    email: true,
+    full_name: true,
+    phone_number: true,
+    role: true,
+    password_hash: true,
+  } as const
+
+  // Registration stores emails lower-cased; the exact-match fallback keeps
+  // accounts created before that rule able to sign in.
+  const row =
+    (await prisma.user.findUnique({ where: { email: email.toLowerCase() }, select })) ??
+    (await prisma.user.findUnique({ where: { email }, select }))
 
   // Unknown email and wrong password are deliberately indistinguishable.
   if (!row || !(await verifyPassword(password, row.password_hash))) {

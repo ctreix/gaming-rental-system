@@ -17,7 +17,10 @@ export async function POST(request: Request) {
       { status: 400 }
     )
   }
-  const { full_name, email, phone_number, password } = parsed.data
+  // Emails are stored lower-cased, so the same address cannot be registered twice
+  // by changing the letter case (TC-EP-13).
+  const { full_name, phone_number, password } = parsed.data
+  const email = parsed.data.email.toLowerCase()
 
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) {

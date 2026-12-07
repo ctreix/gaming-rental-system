@@ -58,10 +58,12 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return neutral()
   }
-  const { email } = parsed.data
+  // Registration stores emails lower-cased; normalize here too so a mixed-case
+  // address still finds its account (TC-EP-13 consistency).
+  const email = parsed.data.email.toLowerCase()
 
   // Per-email: slows reset-token/outbox spam even across rotating IPs.
-  if (!rateLimit(`email:${email.toLowerCase()}`, EMAIL_LIMIT)) {
+  if (!rateLimit(`email:${email}`, EMAIL_LIMIT)) {
     console.log('[rate-limit] forgot-password throttled (email)')
     return neutral()
   }
@@ -94,7 +96,7 @@ export async function POST(request: Request) {
 
     await prisma.emailOutbox.create({
       data: {
-        to: user.email,
+        to: email,
         subject: 'Reset your password',
         body:
           `Hello,\n\n` +
